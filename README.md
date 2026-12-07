@@ -113,3 +113,10 @@ Use ordinary functions for these roles first. Pass a task ID, input, expected re
 - [Create and send Gmail drafts](https://developers.google.com/workspace/gmail/api/guides/drafts)
 
 Keep credentials outside Git. Use fake mail and desktop drivers while learning. Live integrations are roadmap items.
+
+## First hands-on checkpoint
+
+1. Open index.html and run the email demo. Write down which control receives text and which action saves the draft.
+2. Open demo.js and find the text inserted into the field. Change one sentence, reload, and run the demo again.
+3. Verify the saved draft contains your sentence. Reload once more and check whether the draft persists. Explain which part of the demo owns that state.
+4. Follow [the learning guide](LEARNING.md) to design the next worker. Sketch its inputs, allowed action, and success check before connecting a service.

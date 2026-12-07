@@ -2,6 +2,8 @@
 
 # Cursor Agent Lab
 
+Read the [concept-by-concept build guide](LEARNING.md) for the master agent, local Ollama setup, Gmail, and Windows exercises.
+
 Open **index.html** in your browser and choose **Run email demo**. The pointing-hand emoji travels to a message field, the script fills it, and the hand moves to the save button. The draft lives in this tab until reload. No installation or account is required.
 
 ## How the demo works

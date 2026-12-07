@@ -27,6 +27,30 @@ flowchart LR
 
 ## Build one feature at a time
 
+### How local and hosted models work together
+
+An agent is a role with instructions, input, and allowed tools. A model supplies reasoning for that role. You can run all roles on one local model and later assign different providers to individual roles. To use OpenAI models in your own app, integrate the OpenAI API. ChatGPT is the user-facing application.
+
+```mermaid
+flowchart TD
+ Request[Draft an email from my notes] --> Manager[Python coordinator on laptop]
+ Manager --> Local[Local model via Ollama summarizes notes]
+ Local --> Preview[Select summary allowed to leave laptop]
+ Preview --> Writer[OpenAI API writes email]
+ Writer --> Review[Gemini API reviews wording]
+ Review --> Manager
+ Manager --> Validate[Check recipient and required fields]
+ Validate --> Draft[Gmail worker creates draft]
+ Draft --> Confirm[User reviews exact draft]
+ Confirm --> Send[Gmail worker sends and records receipt]
+```
+
+For a local-only task, assign writer and reviewer to Ollama as well. Keep raw notes and screen captures on the laptop unless the task permits sending them to a hosted model. Put provider keys in the local backend. Give each provider adapter the same inputs (role, allowed facts, expected output) and validate its response before handing it to the next role.
+
+**First end-to-end exercise.** Give the coordinator a short note and your own email address. Use fake provider responses first. Check that the draft preserves the note, that a reviewer timeout leaves the task paused, and that repeating the last step cannot send a second email. Then replace one fake at a time. For desktop tasks, use a single executor that checks the active window before each click and observes the result afterward. Every additional app needs its own tested workflow and permissions.
+
+Provider references: [Ollama chat API](https://docs.ollama.com/api/chat), [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling), [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling).
+
 | Stage | Architecture | First working milestone |
 |---|---|---|
 | Emoji cursor | Action target → viewport coordinates → pointer overlay | Run the included demo. Scroll the page and repeat. |

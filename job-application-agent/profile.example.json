@@ -1,0 +1,26 @@
+{
+  "name": null,
+  "email": null,
+  "phone": null,
+  "city": null,
+  "linkedin": null,
+  "github": null,
+  "degree": null,
+  "employer": null,
+  "employment": [],
+  "current_work": null,
+  "current_ctc_lpa": null,
+  "review_ctc_from": null,
+  "planned_ctc_lpa": null,
+  "expected_ctc_lpa": null,
+  "notice_days": [],
+  "location": null,
+  "roles": [
+    "AI Engineer",
+    "Applied AI Engineer",
+    "GenAI Engineer",
+    "Forward Deployed Engineer (AI)"
+  ],
+  "work_authorization": null,
+  "resume_sha256": null
+}

@@ -2,6 +2,17 @@
 
 # Cursor Agent Lab
 
+## Two projects to explore
+
+| Project | What you can try | Start here |
+| --- | --- | --- |
+| Cursor and email demo | Watch a pointer fill a sample form, save a draft and clear it on reload. Everything stays in the demo tab. | [Demo source](index.html) and [learning guide](LEARNING.md) |
+| Job Application Agent | Track job applications locally and guide a browser-enabled Codex session through research, drafting, submission and receipt checks. | [Setup and usage guide](job-application-agent/README.md) and [browser instructions](job-application-agent/AGENTS.md) |
+
+For a quick review, run the email demo, then try the [offline application walkthrough](job-application-agent/README.md#offline-walkthrough). Neither exercise contacts an employer.
+
+## Cursor and email demo
+
 Read the [concept-by-concept build guide](LEARNING.md) for the master agent, local Ollama setup, Gmail, and Windows exercises.
 
 Open **index.html** in your browser and choose **Run email demo**. The pointing-hand emoji travels to a message field, the script fills it, and the hand moves to the save button. The draft lives in this tab until reload. No installation or account is required.

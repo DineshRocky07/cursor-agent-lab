@@ -1,0 +1,7 @@
+private/
+*.sqlite*
+*.pdf
+*.docx
+*.env*
+__pycache__/
+*.pyc

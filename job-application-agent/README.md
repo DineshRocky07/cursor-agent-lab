@@ -1,18 +1,29 @@
-# Job Application Agent
+<p align="center">
+  <img src="../logo.svg" width="76" alt="Cursor Agent Lab logo">
+</p>
 
-This project pairs a local Python tracker with a set of [browser instructions for Codex](AGENTS.md). You can try the tracker offline with a fictional job. To research openings and fill applications, open this subfolder as a Codex project with browser control available.
+<h1 align="center">Job Application Agent</h1>
+
+<p align="center">Track applications locally and use Codex to apply for selected jobs.</p>
+
+<p align="center">
+  <a href="../README.md">Cursor Agent Lab</a> &nbsp; &middot; &nbsp;
+  <a href="#offline-walkthrough">Offline walkthrough</a> &nbsp; &middot; &nbsp;
+  <a href="#set-up-your-personal-copy">Setup</a> &nbsp; &middot; &nbsp;
+  <a href="#run-with-codex">Run with Codex</a>
+</p>
 
 ## What it supports
 
-| Step | How it works | What to verify |
-| --- | --- | --- |
-| Find openings | Codex checks employer pages for applied AI and forward deployed engineering jobs and compares requirements with your profile. | Check the location, degree, experience and closing date. Edit the role list and search instructions for other fields. |
-| Avoid repeats | Python compares normalized company and title pairs, removes common tracking parameters from links and reserves each vacancy in SQLite. | A second posting with the same title may be a new requisition. Review the employer's job ID before proceeding. |
-| Prepare answers | Codex uses your local profile and reviewed PDF to draft a short project example. | Check employment dates, the difference between internships and full-time work, and any required salary or notice period fields. |
-| Submit | With your authorization, Codex uses the connected browser to fill the form, attach the PDF and submit once. | Check the employer domain and file name. Handle account sign-in and missing commitments when prompted. |
-| Confirm | The operator records the form result in the tracker. A timeout stays unresolved until a receipt or explicit failure appears. | A spinning button or a completed upload does not prove receipt. |
+| Step | Who handles it | What to check |
+| :--- | :--- | :--- |
+| Find jobs | Codex opens employer listings. | Location, degree, experience and closing date |
+| Detect duplicates | Python compares titles, employers and URLs in SQLite. | Requisition IDs for similar openings |
+| Draft answers | Codex uses your profile and reviewed PDF. | Work dates, salary and notice period |
+| Submit | Codex fills approved forms in a connected browser. | Employer domain, answers and attached file |
+| Confirm | You or Codex record the result. | An explicit receipt from the employer |
 
-The Python program works without network access. It cannot operate a browser, inspect a receipt or enforce what someone clicks. The browser procedure depends on Codex following the instructions during a session. There is no unattended scheduler, mailbox monitor or guaranteed job match.
+The tracker works offline. Browser tasks require an active Codex session and [browser instructions](AGENTS.md). The tracker cannot verify receipts on its own, monitor email or schedule unattended applications.
 
 ## Offline walkthrough
 
@@ -27,7 +38,7 @@ py -3 -m unittest discover -v
 
 On other platforms replace `.\jobs.cmd` with `python3 tracker.py` and `py -3` with `python3`. Windows users can set `JOB_PYTHON` to the full path of a trusted Python executable. The launcher also checks the Windows Python launcher, Python on PATH and the installed Codex runtime.
 
-Use the ID printed by reserve in place of 1. This example closes the fictional job without sending anything.
+Replace `1` with the ID printed by `reserve`. This example closes the fictional job without sending anything.
 
 ```powershell
 .\jobs.cmd set 1 ready "Reviewed example only"
@@ -35,12 +46,12 @@ Use the ID printed by reserve in place of 1. This example closes the fictional j
 .\jobs.cmd list
 ```
 
-Try the reserve command again. It should report a duplicate and leave the existing record unchanged. The test suite uses an in-memory database, so running the tests never changes your history.
+Run the same `reserve` command again. It should report a duplicate and leave the existing record unchanged. The test suite uses an in-memory database, so running the tests never changes your history.
 
 ## Set up your personal copy
 
 1. Run `.\jobs.cmd list` once to create the local private folder. Copy [profile.example.json](profile.example.json) to `private/profile.json` if you have no existing profile.
-2. Fill in only facts you can verify. Use annual compensation in lakhs of INR for the LPA fields, an ISO date such as `2027-01-01` for salary review and a pair of day counts for a notice range. Leave unknown fields null.
+2. Fill in only facts you can verify. Use annual compensation in lakhs of INR for the LPA fields, an ISO date such as `2027-01-01` for salary review and a pair of day counts for a notice range. Leave unknown values as `null`.
 3. Save your reviewed PDF as `private/resume.pdf`. In PowerShell, run `(Get-FileHash .\private\resume.pdf -Algorithm SHA256).Hash.ToLower()` and paste the result into the profile's `resume_sha256` field.
 4. Run `.\jobs.cmd check`. This verifies that the PDF matches the stored fingerprint. Review the contents yourself each time you replace it. The check cannot verify your claims or tell whether the profile is complete.
 5. Keep one working copy of `private/jobs.sqlite` for all real sessions. If moving from another copy, transfer the private folder securely with both trackers closed. A fresh clone starts with no application history.
@@ -55,11 +66,20 @@ Start with a shortlist.
 
 After you review the results, use the actual IDs you selected.
 
-> Apply only to jobs 2 and 4. Use the reviewed resume and verified profile. Stop for missing answers. Record the employer's receipt or explain what remains unresolved.
+> Apply only to jobs 2 and 4. Use the reviewed résumé and verified profile. Stop for missing answers. Record the employer's receipt or explain what remains unresolved.
 
 ## How to recover from a timeout
 
 The tracker stores the latest state, note and UTC update time for each job. Use `.\jobs.cmd list` to inspect it before resuming.
+
+| Status | Next step |
+| :--- | :--- |
+| `sending` or `unknown` | Check the employer's page or confirmation email. Do not resubmit. |
+| `confirmed` or `prior` | Keep the receipt. Use `prior` for verified applications made before tracking began. |
+| `failed` | Return to `ready` only after confirming the submission failed. |
+
+<details>
+<summary><strong>All application states and transitions</strong></summary>
 
 ```mermaid
 stateDiagram-v2
@@ -81,7 +101,7 @@ stateDiagram-v2
     failed --> ready
 ```
 
-Use `prior` for a historical application with a verified receipt. If a browser closes after clicking Submit, leave the row in `sending` or mark it `unknown`. Check the original form or a confirmation email before changing it. Only a definite failure can return to review. The tracker intentionally blocks another submission from an unresolved state.
+</details>
 
 ## Review the implementation
 

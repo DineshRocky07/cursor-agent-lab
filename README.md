@@ -1,91 +1,107 @@
-<img src="logo.svg" width="68" alt="Cursor Agent Lab logo">
+<p align="center">
+  <img src="logo.svg" width="76" alt="Cursor Agent Lab logo">
+</p>
 
-# Cursor Agent Lab
+<h1 align="center">Cursor Agent Lab</h1>
 
-## Two projects to explore
+<p align="center">Explore browser automation with a practice email form and a local job application tracker.</p>
 
-| Project | What you can try | Start here |
-| --- | --- | --- |
-| Cursor and email demo | Watch a pointer fill a sample form, save a draft and clear it on reload. Everything stays in the demo tab. | [Demo source](index.html) and [learning guide](LEARNING.md) |
-| Job Application Agent | Track job applications locally and guide a browser-enabled Codex session through research, drafting, submission and receipt checks. | [Setup and usage guide](job-application-agent/README.md) and [browser instructions](job-application-agent/AGENTS.md) |
+<p align="center">
+  <a href="LEARNING.md">Learning guide</a> &nbsp; &middot; &nbsp;
+  <a href="job-application-agent/README.md">Job agent setup</a> &nbsp; &middot; &nbsp;
+  <a href="job-application-agent/AGENTS.md">Browser instructions</a>
+</p>
 
-For a quick review, run the email demo, then try the [offline application walkthrough](job-application-agent/README.md#offline-walkthrough). Neither exercise contacts an employer.
+## Choose a project
 
-## Cursor and email demo
+| Project | What you can do | Requirements |
+| :--- | :--- | :--- |
+| [Cursor demo](#cursor-demo) | Watch a pointer fill a practice email and save a draft. | Web browser |
+| [Job Application Agent](#job-application-agent) | Record jobs, detect duplicates and track submission results. | Python 3.10+ |
 
-Read the [concept-by-concept build guide](LEARNING.md) for the master agent, local Ollama setup, Gmail, and Windows exercises.
+Both exercises run locally. Neither sends an email or applies for a job.
 
-Open **index.html** in your browser and choose **Run email demo**. The pointing-hand emoji travels to a message field, the script fills it, and the hand moves to the save button. The draft lives in this tab until reload. No installation or account is required.
+## Cursor demo
 
-## How the demo works
+1. Download or clone this repository and open [index.html](index.html) locally in a browser.
+2. Select **Run email demo**. The pointer moves to **Message**, fills the field and clicks **Save practice draft**.
+3. Look for **Practice draft saved in this tab.** Reload the page to clear the draft.
 
-`demo.js` measures each control, positions the emoji in browser coordinates and invokes the control. Change the emoji in `index.html` or edit the message in `demo.js`. The demo operates only its own page. The following diagrams describe future modules.
+**Try a change.** Edit the message assigned to `body.value` in [demo.js](demo.js), reload the page and run the demo again. The script reads each control's position and moves the pointer overlay there. It only controls elements on the demo page.
 
-## High-level design
+## Job Application Agent
 
-```mermaid
-flowchart LR
- User --> UI[Task window and stop button] --> Coordinator
- Coordinator --> Planner --> Coordinator
- Coordinator --> Gate[Permissions and action budget]
- Gate --> Browser
- Gate --> Desktop
- Gate --> Gmail
- Browser --> Events
- Desktop --> Events
- Gmail --> Events
- Events --> UI
- Events --> Verifier --> Coordinator
-```
+The [Python tracker](job-application-agent/tracker.py) stores application status in SQLite. Try the [offline walkthrough](job-application-agent/README.md#offline-walkthrough) with a fictional vacancy before using personal data.
 
-## Build one feature at a time
+For live applications, open the [job agent folder](job-application-agent/) in Codex with browser control enabled. Follow the [setup guide](job-application-agent/README.md) to prepare a profile, review a shortlist and authorize specific submissions. The tracker has no background scheduler.
 
-### How local and hosted models work together
+> **Privacy** — Keep your résumé, profile and application history in the ignored `job-application-agent/private/` folder. Never commit credentials or personal documents.
 
-An agent is a role with instructions, input, and allowed tools. A model supplies reasoning for that role. You can run all roles on one local model and later assign different providers to individual roles. To use OpenAI models in your own app, integrate the OpenAI API. ChatGPT is the user-facing application.
+## Design exercises
+
+The following sketches describe possible extensions. Expand a topic to explore the design, then use the [learning guide](LEARNING.md) to build one piece at a time.
+
+<details>
+<summary><strong>Task coordination and permissions</strong></summary>
+
+A coordinator checks each proposed action against the task's permissions and step limit. A verifier reads the result before another action starts.
 
 ```mermaid
 flowchart TD
- Request[Draft an email from my notes] --> Manager[Python coordinator on laptop]
- Manager --> Local[Local model via Ollama summarizes notes]
- Local --> Preview[Select summary allowed to leave laptop]
- Preview --> Writer[OpenAI API writes email]
- Writer --> Review[Gemini API reviews wording]
- Review --> Manager
- Manager --> Validate[Check recipient and required fields]
- Validate --> Draft[Gmail worker creates draft]
- Draft --> Confirm[User reviews exact draft]
- Confirm --> Send[Gmail worker sends and records receipt]
+    Task[User request] --> Coordinator
+    Coordinator --> Planner
+    Planner --> Check{Action allowed?}
+    Check -->|No| Pause[Ask the user]
+    Check -->|Yes| Worker[Browser, desktop or mail worker]
+    Worker --> Verify{Result verified?}
+    Verify -->|Yes| Done[Record receipt]
+    Verify -->|No| Pause
 ```
 
-For a local-only task, assign writer and reviewer to Ollama as well. Keep raw notes and screen captures on the laptop unless the task permits sending them to a hosted model. Put provider keys in the local backend. Give each provider adapter the same inputs (role, allowed facts, expected output) and validate its response before handing it to the next role.
+</details>
 
-**First end-to-end exercise.** Give the coordinator a short note and your own email address. Use fake provider responses first. Check that the draft preserves the note, that a reviewer timeout leaves the task paused, and that repeating the last step cannot send a second email. Then replace one fake at a time. For desktop tasks, use a single executor that checks the active window before each click and observes the result afterward. Every additional app needs its own tested workflow and permissions.
+<details>
+<summary><strong>Local and hosted models</strong></summary>
 
-Provider references: [Ollama chat API](https://docs.ollama.com/api/chat), [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling), [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling).
-
-| Stage | Architecture | First working milestone |
-|---|---|---|
-| Emoji cursor | Action target → viewport coordinates → pointer overlay | Run the included demo. Scroll the page and repeat. |
-| Browser control | Task → Python Playwright worker → visible Chromium → page check | Open this local demo with Playwright, click Run email demo, and assert that the saved status appears. |
-| Email | Form → Gmail OAuth → draft → review → send → message ID | Enable the Gmail API, authorize gmail.compose, create a draft addressed to yourself, and inspect it. Add sending as a separate command using the draft ID. |
-| Desktop control | Window capture → model → proposed click or key → local driver → fresh capture | Start with a blank editor in a test desktop. Type one sentence and verify it. Map screenshot pixels to the captured window and account for display scaling. |
-| Multi-agent tasks | Coordinator → planner → specialized worker → verifier | Let a writer prepare an email and a reviewer check it. Give one executor exclusive control of the active window. |
-| Task history and recovery | Worker events → SQLite → timeline | Store task ID, status, action and provider receipt. On a send timeout, reconcile provider state before retrying. |
-| Scheduling | Timer → task queue → coordinator | Queue a daily draft. Track pending, running, complete and failed tasks. |
-
-### Browser and desktop control loop
+Start with one local model and separate instructions for each role. In a hosted workflow, review what data may leave the device. Keep provider keys in the local backend and validate each response.
 
 ```mermaid
-flowchart LR
- Observe[Read page or capture window] --> Decide[Choose one action] --> Check[Check allowed window and task limits] --> Act[Click or type] --> Observe
- Decide --> Finish[Verify result and stop]
- Check --> Pause[Pause for user]
+flowchart TD
+    Notes[Local notes] --> Local[Summarize with Ollama]
+    Local --> Preview[Review the summary before sharing]
+    Preview --> Write[Draft with the OpenAI API]
+    Write --> Review[Review with Gemini]
+    Review --> Validate[Check recipient and required fields]
+    Validate --> Draft[Create a Gmail draft]
+    Draft --> Confirm[User reviews the draft]
+    Confirm -->|Approved| Send[Send and record the message ID]
 ```
 
-Use Playwright for named controls in a browser. For screenshot-driven tasks, the model receives the current view and proposes an action. Your local driver executes it and returns the next view. Give the user a stop button, limit steps and keep account sign-in under user control. Render the emoji on a preview layer so it cannot intercept clicks.
+[Ollama chat API](https://docs.ollama.com/api/chat), [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling), [Gemini function calling](https://ai.google.dev/gemini-api/docs/function-calling).
 
-### Email delivery
+</details>
+
+<details>
+<summary><strong>Browser and desktop control</strong></summary>
+
+Use named browser controls with Playwright. For desktop actions, check the active window and display scaling before each click. Keep a stop button available and put sign-in under user control.
+
+```mermaid
+flowchart TD
+    Observe[Read the current view] --> Decide{Task complete?}
+    Decide -->|Yes| Finish[Verify and stop]
+    Decide -->|No| Check{Action within scope?}
+    Check -->|Yes| Act[Click or type once]
+    Check -->|No| Pause[Ask the user]
+    Act --> Observe
+```
+
+</details>
+
+<details>
+<summary><strong>Email drafts and delivery</strong></summary>
+
+Use a fake mail service first. Test that a timeout pauses the task and that a repeated action cannot send the same draft twice.
 
 ```mermaid
 sequenceDiagram
@@ -101,7 +117,12 @@ sequenceDiagram
  G-->>W: Sent message ID
 ```
 
-### Multiple agents
+</details>
+
+<details>
+<summary><strong>Planning, writing and review</strong></summary>
+
+Start with functions for each role. Pass a task ID, input, expected result and status between them. Limit revisions and let only one worker control a browser tab at a time.
 
 ```mermaid
 flowchart TD
@@ -114,20 +135,21 @@ flowchart TD
  Executor --> Receipt
 ```
 
-Use ordinary functions for these roles first. Pass a task ID, input, expected result and status between them. Cap review rounds. A worker doing research or writing can run alongside another worker. Queue actions that share the same browser tab.
+</details>
 
-## Official walkthroughs
+## Suggested milestones
+
+| Area | First check |
+| :--- | :--- |
+| Browser | Run the demo with Playwright and verify the saved status. |
+| Email | Create a draft addressed to yourself and inspect it before enabling delivery. |
+| Desktop | Type a sentence into a blank test editor and verify the result. |
+| Recovery | Simulate a timeout and check the previous outcome before retrying. |
+| Scheduling | Queue a daily draft and record whether it finished or failed. |
+
+## Further reading
 
 - [OpenAI computer use and local drivers](https://developers.openai.com/api/docs/guides/tools-computer-use)
 - [Playwright for Python](https://playwright.dev/python/docs/library)
 - [Gmail Python quickstart](https://developers.google.com/workspace/gmail/api/quickstart/python)
 - [Create and send Gmail drafts](https://developers.google.com/workspace/gmail/api/guides/drafts)
-
-Keep credentials outside Git. Use fake mail and desktop drivers while learning. Live integrations are roadmap items.
-
-## First hands-on checkpoint
-
-1. Open index.html and run the email demo. Write down which control receives text and which action saves the draft.
-2. Open demo.js and find the text inserted into the field. Change one sentence, reload, and run the demo again.
-3. Verify the saved draft contains your sentence. Reload once more and check whether the draft persists. Explain which part of the demo owns that state.
-4. Follow [the learning guide](LEARNING.md) to design the next worker. Sketch its inputs, allowed action, and success check before connecting a service.
